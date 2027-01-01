@@ -1,0 +1,12 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-dgwWY/KydMsBzE5FeaiKl4uvYmFy0B67wlCscK7SvS0=' 'sha256-wWA9pDy0zTlTxfZQPbmSdQIUagrqUADi+oiQMC/zkGY=' 'sha256-yGjilNxtzNV3ge6OMX1jXhuk9rqdWDMTfveVJNOcZH0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://pvhfoqgcwlvtsxakmabn.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/ex/*
+  Cache-Control: public, max-age=2592000
+/sw.js
+  Cache-Control: no-cache

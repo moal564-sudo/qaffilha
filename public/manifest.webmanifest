@@ -1,0 +1,51 @@
+{
+ "name": "قفّلها",
+ "short_name": "قفّلها",
+ "description": "تمرينك وكارديوك ومكملاتك في حلقة وحدة. كل ما خلّصت شي انقفل جزء منها، وإذا كملت قفّلت يومك.",
+ "lang": "ar",
+ "dir": "rtl",
+ "id": "/app/",
+ "start_url": "/app/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0e4027",
+ "theme_color": "#0e4027",
+ "categories": [
+  "health",
+  "fitness",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "/icons/192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "اليوم",
+   "url": "/app/?t=day"
+  },
+  {
+   "name": "التمرين",
+   "url": "/app/?t=gym"
+  },
+  {
+   "name": "الكارديو",
+   "url": "/app/?t=cardio"
+  }
+ ]
+}

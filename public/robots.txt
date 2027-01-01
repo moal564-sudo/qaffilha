@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /app/
+Sitemap: https://app.qaffilha.workers.dev/sitemap.xml
