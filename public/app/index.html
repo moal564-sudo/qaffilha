@@ -858,7 +858,7 @@ day(){
     :rest?`<li class="row"><span class="ti">${ic('moon')}</span><div class="who"><b>يوم راحة</b><span>عضلاتك تكبر وهي مرتاحة</span></div><button class="pill alt" data-a="restday">بتمرّن</button></li>`:'';
   const rows=[...a.filter(t=>t.k!=='gym'),{k:'gym',ord:g?g.ord:cfg().gymTime?1+after(cfg().gymTime):0}].sort((x,y)=>x.ord-y.ord).map(t=>t.k==='gym'?gymRow:t.k==='supp'?suppRow(t):
     `<li class="row"><span class="ti">${ic('cardio')}</span><button class="who" data-a="cardioset"><b>كارديو ${mins(t.goal)}</b><span class="${t.due&&!t.done?'due':''}">${t.done?`قفّلته، ${KINDS[cards(d).at(-1).k]||''}`:t.sec>=60?`سوّيت ${Math.floor(t.sec/60)} من ${t.goal} دقيقة`:S.live?(S.live.run?'المؤقت شغّال الحين':'المؤقت موقّف مؤقتاً'):`${t.t==='wake'?'على الريق أول ما تصحى':`${t.due?'حان الوقت من ':''}${clock(t.t)}`}، ${KINDS[cfg().cardioKind]}`}</span></button>${t.done?`<button class="tick" aria-pressed="true" aria-label="الكارديو تم، افتحه" data-tab="cardio">${ic('check')}</button>`:`<button class="pill" data-a="cstart">${S.live?'ارجع له':t.sec>=60?'كمّل':'ابدأ'}</button>`}</li>`);
-  put($('intro'),VIDEO&&!cfg().seen&&(all()||net==='local'||net==='ro')?`<div class="intro"><button data-a="help">${ic('play')}<span>أول مرة؟ شاهد الشرح في دقيقة ونص</span></button><button class="ic" data-a="seen" aria-label="إخفاء">${ic('x')}</button></div>`:'');
+  put($('intro'),VIDEO&&!cfg().seen&&(all()||net==='local'||net==='ro')?`<div class="intro"><button data-a="help">${ic('play')}<span>أول مرة؟ شاهد كيف تبدأ</span></button><button class="ic" data-a="seen" aria-label="إخفاء">${ic('x')}</button></div>`:'');
   put($('rows'),rows.join(''));
 },
 gym(){
@@ -1205,7 +1205,7 @@ const head=t=>`<div class="hd"><h2 id="dh">${t}</h2><button type="button" class=
 const opts=(name,type,list,cur)=>`<div class="opts">${list.map(([v,t])=>`<label class="opt"><input type="${type}" name="${name}" value="${v}" ${(type==='radio'?String(cur)===String(v):cur.map(String).includes(String(v)))?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
 const libGrid=(sel,cls='')=>`<div class="lib ${cls}">${Object.values(SUP).map(x=>`<button type="button" data-a="slib" data-id="${x.id}" aria-pressed="${sel.includes(x.id)}"><span class="ti">${sfigOf([x.id])}</span>${x.n}</button>`).join('')}</div>`;
 const daysF=(cur)=>`<fieldset><legend>الأيام</legend><div class="days">${ALL.map(i=>`<label class="opt"><input type="checkbox" name="days" value="${i}" aria-label="${WD[i]}" ${cur.includes(i)?'checked':''}><span>${W1[i]}</span></label>`).join('')}</div></fieldset>`;
-const VIDEO='/sharh.mp4';
+const VIDEO='/start.mp4';
 const SHEETS={
 supp(id){
   const isNew=!S.supps[id],s=copy(S.supps[id]||{t:cfg().cardioTime==='wake'?'cardio':'21:00',days:ALL});
@@ -1315,7 +1315,7 @@ settings(){
     <button type="button" class="go alt" data-a="csv" id="csvb" ${dl?'':'hidden'}>نزّل نسخة من بياناتك</button>
     <p class="note">رسومات التمارين من <a href="https://github.com/everkinetic/data">Everkinetic</a> برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar">CC BY-SA 4.0</a>، مقصوصة ومعدّلة لهذا التطبيق. رسم العضلات من <a href="https://www.npmjs.com/package/react-native-body-highlighter">react-native-body-highlighter</a> برخصة MIT.</p>${X.end?.()||''}</form>`,
   live(v){setCfg({rest:+v.rest,sound:v.sound==='1',bar:+v.bar,plates:(v.plates||[]).map(Number),cut:+v.cut});shown=[];draw()}}},
-help(){return{h:`<div class="pad">${head('شرح التطبيق')}<video controls playsinline preload="metadata" poster="/sharh.jpg" src="${VIDEO}"></video><div><p style="font-weight:600;margin-bottom:4px">كيف أسوّي؟</p><ul class="news"><li>تضيف مكمّل: من «اليوم» انزل تحت واضغط «أضف مكمّل أو فيتامين».</li><li>تشوف وين يمتصه جسمك: اضغط على اسم المكمّل.</li><li>تعدّل جولة أو تحذفها: اضغط عليها.</li><li>تضيف تمرين: من «التمرين» اضغط «تمرين جديد».</li><li>لعبت كارديو بدون المؤقت؟ من «الكارديو» اضغط «سجّله».</li></ul></div></div>`}}
+help(){return{h:`<div class="pad">${head('شرح التطبيق')}<video controls playsinline preload="metadata" poster="/start.jpg" src="${VIDEO}"></video><div><p style="font-weight:600;margin-bottom:4px">كيف أسوّي؟</p><ul class="news"><li>تضيف مكمّل: من «اليوم» انزل تحت واضغط «أضف مكمّل أو فيتامين».</li><li>تشوف وين يمتصه جسمك: اضغط على اسم المكمّل.</li><li>تعدّل جولة أو تحذفها: اضغط عليها.</li><li>تضيف تمرين: من «التمرين» اضغط «تمرين جديد».</li><li>لعبت كارديو بدون المؤقت؟ من «الكارديو» اضغط «سجّله».</li></ul></div></div>`}}
 };
 const vals=()=>{const fd=new FormData(dlg.querySelector('form')),o={};for(const k of new Set(fd.keys())){const a=fd.getAll(k);o[k]=k==='days'||k==='plates'?a:a[0]}return o};
 const parts=fm=>{const v=vals(),b=fm.querySelector('#barw'),c=fm.querySelector('#clk');if(b)b.hidden=v.k!=='bar';if(c)c.hidden=v.at!=='clock'};
