@@ -768,13 +768,13 @@ function setNet(n){net=n;const T={off:'ما فيه نت. سجّل عادي، ك�
 async function connect(){
   const t=setTimeout(()=>{if(!all())setNet('off')},10000);
   try{db=await window.claude?.use?.('db')||null}catch{db=null}
-  if(!db){clearTimeout(t);setNet('local');return}
+  if(!db){clearTimeout(t);setNet('local');splitOld();draw();return}
   flush();
   const seen=(c,m,s)=>{
     if(!s.metadata.fromCache){got[c]=true;LS.set('qfl:own',1)}
     else if(!got[c]&&Object.keys(S[c]).length)return;
     S[c]=m;out.filter(o=>o.path.startsWith(c+'/')).forEach(apply);
-    if(all()){clearTimeout(t);if(!out.length||net==='off')setNet('ok');flush()}
+    if(all()){clearTimeout(t);if(!out.length||net==='off')setNet('ok');flush();splitOld()}
     mirror();draw();
   };
   const fail=()=>{clearTimeout(t);setNet(navigator.onLine&&!LS.get('qfl:own')&&!Object.keys(got).length?'ro':'off')};
@@ -1227,6 +1227,15 @@ const AIM={muscle:[300,384],cell:[300,384],bone:[300,860],blood:[366,560],vessel
 const dlg=$('dlg');let sheet=null;
 const head=t=>`<div class="hd"><h2 id="dh">${t}</h2><button type="button" class="ic" data-a="close" aria-label="إغلاق">${ic('x')}</button></div>`;
 const opts=(name,type,list,cur)=>`<div class="opts">${list.map(([v,t])=>`<label class="opt"><input type="${type}" name="${name}" value="${v}" ${(type==='radio'?String(cur)===String(v):cur.map(String).includes(String(v)))?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const PAL=['y','g','w','o','p','k','s'];
+/* several picked at once: one row each, at the same time of day */
+function addEach(list,base){const now=Date.now();list.forEach((x,i)=>{const used=supps().map(s=>s.c);save('supps/'+uid()+i,{n:SUP[x].n.slice(0,30),q:'',...base,lib:[x],c:PAL.find(p=>!used.includes(p))||PAL[supps().length%7],o:now+i,at:now})})}
+/* rows saved before as one: the first keeps the row, the rest get their own, with what was already ticked */
+function splitOld(){let n=0;for(const s of supps()){const l=Array.isArray(s.lib)?s.lib.filter(x=>SUP[x]):[];if(l.length<2)continue;n++;
+  const ticked=Object.entries(S.days).filter(([,d])=>d.supps?.[s.id]);
+  l.slice(1).forEach((x,i)=>{const id=`${s.id}-${x}`;if(!S.supps[id])save('supps/'+id,{n:SUP[x].n.slice(0,30),q:'',t:s.t,days:s.days||ALL,lib:[x],c:PAL[(PAL.indexOf(s.c)+i+1)%7],o:(s.o||0)+(i+1)/100,at:s.at||0});ticked.forEach(([k,d])=>{if(!d.supps[id])save('days/'+k,{d:d.d||k,supps:{[id]:d.supps[s.id]}})})});
+  save('supps/'+s.id,{n:SUP[l[0]].n.slice(0,30),lib:[l[0]]})}
+  if(n)toast('فصلنا المكمّلات المدموجة، كل واحد صار لحاله')}
 const libGrid=(sel,cls='')=>`<div class="lib ${cls}">${Object.values(SUP).map(x=>`<button type="button" data-a="slib" data-id="${x.id}" aria-pressed="${sel.includes(x.id)}"><span class="ti">${sfigOf([x.id])}</span>${x.n}</button>`).join('')}</div>`;
 const daysF=(cur)=>`<fieldset><legend>الأيام</legend><div class="days">${ALL.map(i=>`<label class="opt"><input type="checkbox" name="days" value="${i}" aria-label="${WD[i]}" ${cur.includes(i)?'checked':''}><span>${W1[i]}</span></label>`).join('')}</div></fieldset>`;
 const VIDEO='/start.mp4';
@@ -1234,16 +1243,17 @@ const SHEETS={
 supp(id){
   const isNew=!S.supps[id],s=copy(S.supps[id]||{t:cfg().cardioTime==='wake'?'cardio':'21:00',days:ALL});
   return{h:`<form>${head(isNew?'مكمّل جديد':'تعديل المكمّل')}
-    <div><p style="font-weight:600;margin-bottom:8px">${isNew?'اختره من هنا، أو اكتب اسمه تحت':'وش داخله؟'}</p>${libGrid(isNew?[]:libOf(s),'libs')}</div><input type="hidden" name="lib" value="${(isNew?[]:libOf(s)).join()}">
-    <div class="f"><label for="sn">الاسم</label><input id="sn" name="n" type="text" maxlength="30" required value="${esc(s.n||'')}" placeholder="مثلاً: أوميغا 3" autocomplete="off"></div>
-    <div class="f"><label for="sq">الكمية (اختياري)</label><input id="sq" name="q" type="text" maxlength="30" value="${esc(s.q||'')}" placeholder="مثلاً: حبة وحدة" autocomplete="off"></div>
+    <div><p style="font-weight:600;margin-bottom:8px">${isNew?'اختر واحد أو أكثر، أو اكتب الاسم تحت':'وش هو؟'}</p>${libGrid(isNew?[]:libOf(s),'libs')}</div><input type="hidden" name="lib" value="${(isNew?[]:libOf(s)).join()}">
+    <p class="note" id="each" hidden></p><div class="f" data-one><label for="sn">الاسم</label><input id="sn" name="n" type="text" maxlength="30" required value="${esc(s.n||'')}" placeholder="مثلاً: أوميغا 3" autocomplete="off"></div>
+    <div class="f" data-one><label for="sq">الكمية (اختياري)</label><input id="sq" name="q" type="text" maxlength="30" value="${esc(s.q||'')}" placeholder="مثلاً: حبة وحدة" autocomplete="off"></div>
     <fieldset><legend>متى تاخذه؟</legend>${opts('at','radio',[['cardio','بعد الكارديو'],['clock','بساعة محددة']],fixed(s.t)?'clock':'cardio')}</fieldset>
     <div class="f" id="clk"><label for="st2">الساعة</label><input id="st2" name="t" type="time" required value="${fixed(s.t)?esc(s.t):'14:00'}"></div>
     ${daysF(s.days||ALL)}<p class="err" hidden></p>
     <button class="go">حفظ</button>${isNew?'':'<button type="button" class="txt" data-a="suppdel">احذف هذا المكمّل</button>'}</form>`,
   ok(v){
-    if(!v.n.trim())return'اكتب الاسم أول';const days=(v.days||[]).map(Number);if(!days.length)return'اختر يوم واحد على الأقل';
+    const many=isNew&&v.lib?v.lib.split(','):[];if(many.length<2&&!v.n.trim())return'اكتب الاسم أول';const days=(v.days||[]).map(Number);if(!days.length)return'اختر يوم واحد على الأقل';
     if(v.at==='cardio')v.t='cardio';
+    if(many.length>1){addEach(many,{t:v.t,days});draw();if(!X.rings?.()){openSheet('phone',`أضف تذكير في جوالي: ${many.map(x=>SUP[x].n).join(' و')}، ${days.length===7?'كل يوم':'أيام '+days.map(i=>WD[i]).join(' و')}${fixed(v.t)?` الساعة ${clock(v.t)}`:' بعد الكارديو'}`);return'stay'}toast(`انضافت ${many.length}، كل واحد لحاله`);return}
     const n=v.n.trim(),key=id||uid(),used=supps().map(x=>x.c),pal=['y','g','w','o','p','k','s'],c=s.c||pal.find(x=>!used.includes(x))||pal[supps().length%7];
     save('supps/'+key,{n,q:v.q.trim(),t:v.t,days,lib:v.lib?v.lib.split(','):null,c,o:s.o||Date.now(),...(isNew?{at:Date.now()}:{})});
     const moved=!isNew&&(s.t!==v.t||s.n!==n||String(s.days||ALL)!==String(days)),dd=(days.length===7?'كل يوم':'أيام '+days.map(i=>WD[i]).join(' و'))+(fixed(v.t)?` الساعة ${clock(v.t)}`:' بعد الكارديو');
@@ -1252,7 +1262,7 @@ supp(id){
     toast('انحفظ');
   }}},
 /* what he takes: choose from pictures */
-spick(id){const s=S.supps[id];return{h:`<form>${head(`وش داخل «${esc(s.n)}»؟`)}<p class="note" style="margin-top:-10px">اختر اللي تاخذه، واحد أو أكثر، وأوريك وين يمتصه جسمك ووش يستهدف.</p>${libGrid(libOf(s))}<input type="hidden" name="lib" value="${libOf(s).join()}"><p class="err" hidden></p><div class="sticky"><button class="go">تم</button></div></form>`,
+spick(id){const s=S.supps[id];return{h:`<form>${head(`وش داخل «${esc(s.n)}»؟`)}<p class="note" style="margin-top:-10px">اختر اللي يشبهه، وأوريك وين يمتصه جسمك ووش يستهدف.</p>${libGrid(libOf(s))}<input type="hidden" name="lib" value="${libOf(s).join()}"><p class="err" hidden></p><div class="sticky"><button class="go">تم</button></div></form>`,
   ok(v){if(!v.lib)return'اختر واحد على الأقل';save('supps/'+id,{lib:v.lib.split(',')});draw();openSheet('sinfo',id);return'stay'}}},
 sinfo(id){const s=S.supps[id],all=flat(libOf(s));if(!all.length)return SHEETS.spick(id);
   return{h:`<div class="sx"><div class="sxs"><div class="sxh"><h2 id="dh">${esc(s.n)}</h2><button type="button" class="ic" data-a="supp" data-id="${esc(id)}" aria-label="تعديل الوقت والاسم">${ic('pen')}</button><button type="button" class="ic" data-a="close" aria-label="إغلاق">${ic('x')}</button></div>${all.length>1?`<div class="sxt" role="tablist">${all.map(i=>`<button type="button" role="tab" data-a="stab" data-id="${i}">${SUP[i].n.replace('فيتامين ','')}</button>`).join('')}</div>`:''}<div class="scene" id="scene"></div></div><div class="body" id="sxb"></div></div>`,
@@ -1431,7 +1441,10 @@ const A={
  supp:b=>openSheet('supp',b.dataset.id),cardioset:()=>openSheet('cardioset'),gymset:()=>openSheet('gymset'),
  sinfo:b=>openSheet('sinfo',b.dataset.id),stab:b=>{sheet.show(b.dataset.id);b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})},sstep:b=>{scene.step(+b.dataset.n);dlg.scrollTo({top:0,behavior:'smooth'})},
  stake(){const id=sheet.id,d=today(),on=!S.days[d]?.supps?.[id];flash={id,to:Date.now()+900};save('days/'+d,{d,supps:{[id]:on?Date.now():null}});draw();sheet.took();if(on)scene.step(1)},
- slib(b){const i=dlg.querySelector('[name=lib]'),nm=dlg.querySelector('#sn'),names=()=>i.value?i.value.split(',').map(x=>SUP[x].n).join(' و'):'',was=names(),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const l=new Set(i.value?i.value.split(','):[]);on?l.add(b.dataset.id):l.delete(b.dataset.id);i.value=[...l].join();if(nm&&!sheet.a[0]&&(!nm.value||nm.value===was))nm.value=names().slice(0,30)},
+ slib(b){const i=dlg.querySelector('[name=lib]'),nm=dlg.querySelector('#sn'),many=sheet.k==='setup'||sheet.k==='supp'&&!sheet.a[0],names=()=>i.value?i.value.split(',').map(x=>SUP[x].n).join(' و'):'',was=names(),on=b.getAttribute('aria-pressed')!=='true';
+   if(on&&!many)dlg.querySelectorAll('.lib [aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed',false));b.setAttribute('aria-pressed',on);const l=new Set(many&&i.value?i.value.split(','):[]);on?l.add(b.dataset.id):l.delete(b.dataset.id);i.value=[...l].join();
+   if(nm&&(!nm.value||nm.value===was))nm.value=l.size<2?names().slice(0,30):'';
+   const e=dlg.querySelector('#each');if(e){const m=l.size>1;e.hidden=!m;e.textContent=m?`كل واحد يطلع لحاله: ${[...l].map(x=>SUP[x].n).join('، ')}`:'';dlg.querySelectorAll('[data-one]').forEach(x=>x.hidden=m);if(nm)nm.required=!m;dlg.querySelector('button.go').textContent=m?`أضف ${l.size}`:'حفظ'}},
  tick(b){const d=b.dataset.d||today(),id=b.dataset.id,on=!S.days[d]?.supps?.[id];flash={id,to:Date.now()+700};save('days/'+d,{d,supps:{[id]:on?(d===today()?Date.now():+day(d)):null}});draw();
    if(on&&d===today()&&libOf(S.supps[id]).length)toast(`بدأ امتصاص ${S.supps[id].n}`,()=>openSheet('sinfo',id),'شوف وين يروح');
    if(on&&d===today()&&tasks(d).every(t=>t.done))$('v-day').scrollTo({top:0,behavior:'smooth'})},
