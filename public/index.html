@@ -48,6 +48,19 @@ h2{font:900 clamp(35px,9.6vw,62px)/1.34 var(--num);text-wrap:balance}
 .lead{font-size:clamp(17px,4.6vw,21px);line-height:1.75;max-width:34em;text-wrap:pretty}
 .cta{display:flex;align-items:center;justify-content:center;min-height:66px;border-radius:24px;background:var(--bg);color:var(--a);font:800 22px/1.3 var(--num);text-decoration:none;padding:6px 30px;transition:transform .15s}
 .cta:active{transform:scale(.98)}
+/* adapted from Magic UI (vendor/LICENSES.txt): a spark that runs around the button, a beam around the clip, and words that come into focus */
+.shim{position:relative;isolation:isolate;overflow:hidden}
+.shim .spark{position:absolute;inset:0;z-index:-2;container-type:size;filter:blur(2px)}
+.shim .spark i{position:absolute;inset:0;height:100cqh;aspect-ratio:1;animation:shimmer 3s ease-in-out infinite alternate}
+.shim .spark i::before{content:"";position:absolute;inset:-100%;background:conic-gradient(from 225deg,transparent 0,#9f4209 90deg,transparent 90deg);animation:around 6s linear infinite}
+.shim::before{content:"";position:absolute;inset:3px;z-index:-1;border-radius:21px;background:var(--bg)}
+@keyframes shimmer{from{transform:translateX(0)}to{transform:translateX(calc(100% - 100cqw))}}
+@keyframes around{0%{transform:rotate(0)}15%,35%{transform:rotate(90deg)}65%,85%{transform:rotate(270deg)}to{transform:rotate(1turn)}}
+.beam{position:absolute;inset:0;z-index:1;border-radius:inherit;border:4px solid transparent;pointer-events:none;-webkit-mask:linear-gradient(#0000,#0000) padding-box,linear-gradient(#000,#000) border-box;-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#0000) padding-box intersect,linear-gradient(#000,#000) border-box}
+.beam i{position:absolute;width:130px;aspect-ratio:1;background:linear-gradient(to left,#9f4209,#e0a070,transparent);offset-path:rect(0 auto auto 0 round 34px);animation:beam 7s linear infinite}
+@keyframes beam{to{offset-distance:100%}}
+.focus{opacity:0;filter:blur(6px);transform:translateY(14px)}
+.focus.seen{opacity:1;filter:none;transform:none;transition:opacity .6s ease-out,filter .6s ease-out,transform .6s ease-out;transition-delay:var(--w,0s)}
 .tiny{font-size:15px;opacity:.78;text-align:center;margin-top:12px}
 
 /* the front door is a small working day */
@@ -117,7 +130,7 @@ details p{padding-bottom:20px;color:var(--mute);max-width:36em}
  .bells{margin:0;padding-block:90px}.clip{margin:0;grid-row:1/3;grid-column:2}.ask{margin-top:40px}
  .last{padding-top:110px}.last .cta{display:inline-flex;min-width:300px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}.spark,.beam{display:none}}
 
 /* privacy and terms */
 .doc{background:var(--bg);color:var(--ink);min-height:100svh}
@@ -142,7 +155,7 @@ details p{padding-bottom:20px;color:var(--mute);max-width:36em}
       <button type="button" aria-pressed="false"><svg class="pc" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.500 12h19"/><path d="M7.500 6v12M16.500 6v12" stroke-width="3.600"/><path d="M3.800 9.500v5M20.200 9.500v5" stroke-width="2.600"/></svg><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500" stroke-width="3.200"/></svg>تمرين</button>
     </div>
   </div>
-  <div class="go"><a class="cta" href="/app/?start">ابدأ مجانًا</a><p class="tiny">بدون تحميل، يفتح من المتصفح</p></div>
+  <div class="go"><a class="cta shim" href="/app/?start"><span class="spark" aria-hidden="true"><i></i></span>ابدأ مجانًا</a><p class="tiny">بدون تحميل، يفتح من المتصفح</p></div>
 </div></section>
 
 <section class="band" data-p="gym"><div class="wrap two">
@@ -177,7 +190,7 @@ details p{padding-bottom:20px;color:var(--mute);max-width:36em}
 
 <section class="band sheet" data-p="day"><div class="wrap">
   <h2>شوف كيف تبدأ</h2>
-  <div class="clip"><video id="clip" controls playsinline preload="none" poster="/start.jpg" src="/start.mp4" aria-label="طريقة البدء في قفّلها خطوة خطوة"></video></div>
+  <div class="clip"><video id="clip" controls playsinline preload="none" poster="/start.jpg" src="/start.mp4" aria-label="طريقة البدء في قفّلها خطوة خطوة"></video><span class="beam" aria-hidden="true"><i></i></span></div>
   <div class="ask"><h2>أسئلة</h2>
     <details><summary>وش هو تطبيق قفلها؟</summary><p>تطبيق عربي يجمع تمرينك وكارديوك ومكمّلاتك في حلقة وحدة. كل ما خلّصت شي تتقفّل منها قطعة، وإذا كملت تكون قفّلت يومك. وتلقاه بالإنجليزي باسم Qaffilha.</p></details>
     <details><summary>بكم؟</summary><p>مجاني الحين. إذا صار فيه اشتراك بنعلمك قبلها، وما ينسحب منك شي إلا إذا اشتركت بنفسك. وتسجيلك يبقى لك وتقدر تنزّله.</p></details>
@@ -189,7 +202,7 @@ details p{padding-bottom:20px;color:var(--mute);max-width:36em}
 
 <section class="band last" data-p="day"><div class="wrap">
   <h2>باقي خطوة وحدة</h2><p class="lead">سوّ حسابك في ثواني، بدون بطاقة.</p>
-  <a class="cta" href="/app/?start">ابدأ مجانًا</a>
+  <a class="cta shim" href="/app/?start"><span class="spark" aria-hidden="true"><i></i></span>ابدأ مجانًا</a>
   <footer class="foot"><nav aria-label="روابط"><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a><a href="https://www.tiktok.com/@qaffilha" rel="me">تيك توك</a></nav><p>رسومات التمارين من <a href="https://github.com/everkinetic/data">Everkinetic</a> برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar">CC BY-SA 4.0</a>، مقصوصة ومعدّلة.</p></footer>
 </div></section>
 </main>
@@ -214,6 +227,9 @@ paint();const first=setTimeout(()=>{T[0].setAttribute('aria-pressed','true');pai
 document.querySelectorAll('a[href^="/app/"]').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('hi',JSON.stringify({t:Date.now(),i:0}))}catch{}}));
 /* the reminders come in one after another, once, when he reaches them */
 const B=$('bells');if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){B.classList.add('wait');new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){B.classList.replace('wait','come');o.disconnect()}},{threshold:.35}).observe(B)}
+/* each band's words, then its picture, come into focus once, when he reaches them */
+if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const I=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('seen');I.unobserve(x.target)}}),{rootMargin:'0px 0px -50px'});
+  document.querySelectorAll('.band .say>*,.band .screen,.sheet h2,.last h2,.last .lead').forEach(x=>{x.classList.add('focus');if(x.matches('.lead'))x.style.setProperty('--w','.12s');I.observe(x)})}
 /* some phones refuse the clip unless it arrives whole */
 const v=$('clip');const go=document.createElement('button');go.type='button';go.className='play';go.setAttribute('aria-label','شغّل المقطع');go.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>';v.controls=false;v.after(go);go.onclick=()=>{v.controls=true;v.focus({preventScroll:true});v.play().catch(()=>{})};v.addEventListener('play',()=>{v.controls=true;go.remove()});v.addEventListener('error',async()=>{if(v.dataset.whole)return;v.dataset.whole=1;try{v.src=URL.createObjectURL(await(await fetch('/start.mp4')).blob());await v.play()}catch{}});
 })()
