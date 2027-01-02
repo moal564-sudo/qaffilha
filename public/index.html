@@ -91,6 +91,7 @@ h2{font:900 clamp(35px,9.6vw,62px)/1.34 var(--num);text-wrap:balance}
 .sheet{background:var(--bg);color:var(--ink);padding-bottom:96px}
 .clip{width:min(100%,330px);margin:26px auto 0;border-radius:34px;overflow:hidden;background:#f7f1e5;aspect-ratio:9/16}
 .clip video{width:100%;height:100%;object-fit:cover}
+.clip{position:relative}.clip .play{position:absolute;left:50%;top:59.300%;width:122px;height:122px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:#f7f1e5;color:#0e4027;display:grid;place-items:center;cursor:pointer}.clip .play svg{width:62px;height:62px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round;margin-left:6px}.clip .play:active{transform:translate(-50%,-50%) scale(.94)}
 .ask{margin-top:64px}.ask h2{font-size:clamp(30px,8vw,44px)}
 details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:68px;font-weight:600;font-size:18px}
 summary::-webkit-details-marker{display:none}summary::after{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:5px solid var(--a);border-top-color:transparent;transform:rotate(45deg);transition:border-color .2s}
@@ -212,7 +213,7 @@ document.querySelectorAll('a[href^="/app/"]').forEach(a=>a.addEventListener('cli
 /* the reminders come in one after another, once, when he reaches them */
 const B=$('bells');if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){B.classList.add('wait');new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){B.classList.replace('wait','come');o.disconnect()}},{threshold:.35}).observe(B)}
 /* some phones refuse the clip unless it arrives whole */
-const v=$('clip');v.addEventListener('error',async()=>{if(v.dataset.whole)return;v.dataset.whole=1;try{v.src=URL.createObjectURL(await(await fetch('/start.mp4')).blob());await v.play()}catch{}});
+const v=$('clip');const go=document.createElement('button');go.type='button';go.className='play';go.setAttribute('aria-label','شغّل المقطع');go.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l11-6.500z"/></svg>';v.controls=false;v.after(go);go.onclick=()=>{v.controls=true;v.focus({preventScroll:true});v.play().catch(()=>{})};v.addEventListener('play',()=>{v.controls=true;go.remove()});v.addEventListener('error',async()=>{if(v.dataset.whole)return;v.dataset.whole=1;try{v.src=URL.createObjectURL(await(await fetch('/start.mp4')).blob());await v.play()}catch{}});
 })()
 </script>
 </body>
