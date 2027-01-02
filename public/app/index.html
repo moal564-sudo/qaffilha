@@ -1486,6 +1486,7 @@ Object.assign(ICON,{
  share:'<path d="M12 14.500V3M8 6.500L12 3l4 3.500M7 10.500H5.500v10h13v-10H17"/>',
  more:'<path d="M5.500 12h.1M12 12h.1M18.500 12h.1" stroke-width="3.400"/>',
  box:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'});
+CF.seen?.('app');
 let who=LS.get('qfl:me'),sb=null,cloud=null,lost=false,leaving=false,askInstall=null;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const tidy=s=>String(s||'').replace(/[<>\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,40).trim();

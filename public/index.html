@@ -193,12 +193,14 @@ details p{padding-bottom:20px;color:var(--mute);max-width:36em}
   <footer class="foot"><nav aria-label="روابط"><a href="/privacy/">الخصوصية</a><a href="/terms/">الشروط</a><a href="https://www.tiktok.com/@qaffilha" rel="me">تيك توك</a></nav><p>رسومات التمارين من <a href="https://github.com/everkinetic/data">Everkinetic</a> برخصة <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar">CC BY-SA 4.0</a>، مقصوصة ومعدّلة.</p></footer>
 </div></section>
 </main>
+<script src="/config.js"></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search);let mine=false;
 try{mine=!!(localStorage.getItem('qfl:me')||localStorage.getItem('qfl:v1'))}catch{}
 if(mine&&!q.has('home')&&!q.has('bye')){location.replace('/app/');return}
 if(mine){$('enter').textContent='افتح قفّلها';$('enter').href='/app/'}
+window.QFL?.seen?.('home');
 if(q.has('bye')){const d=document.createElement('p');d.className='said';d.setAttribute('role','status');d.textContent='انحذف حسابك وكل بياناتك.';document.body.append(d);setTimeout(()=>d.remove(),6000);history.replaceState(0,'','/')}
 /* the ring: three parts, and it starts with one already shut */
 const T=[...document.querySelectorAll('.things button')],s=document.querySelector('.ring svg'),pt=a=>{const r=a*Math.PI/180;return(100+84*Math.sin(r)).toFixed(2)+' '+(100-84*Math.cos(r)).toFixed(2)};

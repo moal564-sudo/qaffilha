@@ -1,5 +1,5 @@
 /* قفّلها without a connection, and the reminders that arrive while it is closed */
-const V='qfl-8a33aa9bb4',CORE=["/app/", "/config.js", "/vendor/supabase.js", "/manifest.webmanifest", "/icons/192.png", "/fonts/cairo-arabic.woff2", "/fonts/cairo-latin.woff2", "/fonts/readex-arabic.woff2", "/fonts/readex-latin.woff2"];
+const V='qfl-6e510737e2',CORE=["/app/", "/config.js", "/vendor/supabase.js", "/manifest.webmanifest", "/icons/192.png", "/fonts/cairo-arabic.woff2", "/fonts/cairo-latin.woff2", "/fonts/readex-arabic.woff2", "/fonts/readex-latin.woff2"];
 addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting()))});
 addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(/^qfl-[0-9a-f]{10}$/.test(k)&&k!==V)await caches.delete(k);await clients.claim()})())});
 const late=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(no,ms))]);
