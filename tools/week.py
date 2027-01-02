@@ -10,7 +10,7 @@ CSS=F+'''@page{size:A4;margin:0}*{box-sizing:border-box;margin:0}body{font:400 1
 header{background:#0e4027;color:#f7f1e5;padding:28px 46px 26px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 34px 34px}header img{width:84px;height:84px;border-radius:24px}h1{font:900 40px/1.3 Cairo}header p{font:500 17px/1.6 Readex}
 main{padding:0 46px 20px}h2{font:900 23px/1.4 Cairo;margin:20px 0 8px;break-after:avoid}h3{font:800 17px/1.5 Cairo;margin:0 0 4px}.box{background:#fffdf8;border-radius:24px;padding:14px 22px 9px;break-inside:avoid;margin-bottom:10px}li{margin-bottom:6px}ul,ol{padding-right:22px}
 .g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;break-inside:avoid}.t{border-radius:22px;padding:11px 18px 9px}.t b{display:block;font:900 37px/1.2 Cairo}.t span{font:600 14px/1.5 Readex;display:block}.t small{font:600 12.5px/1.5 Readex;opacity:.85}
-.v{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.v div{background:#fffdf8;border-radius:20px;padding:6px 16px}.v b{font:800 16px/1.4 Cairo}
+.v{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.v div{background:#fffdf8;border-radius:20px;padding:6px 16px}.v b{font:800 16px/1.4 Cairo}.lk{margin-top:0;break-inside:avoid}.lk a{font:800 15px/1.6 Cairo;color:#0e4027;text-underline-offset:5px;text-decoration-thickness:1.5px}
 .d{display:flex;gap:10px;align-items:flex-end;background:#fffdf8;border-radius:24px;padding:16px 20px 10px;margin-top:10px;break-inside:avoid}.d div{flex:1;text-align:center;font:600 13px/1.5 Readex}.d i{display:block;background:#0e4027;border-radius:9px 9px 4px 4px;margin:3px auto 5px;width:74%}.d b{font:800 15px/1.3 Cairo;display:block}.d small{color:#9f4209;font:700 12.5px/1.5 Readex;display:block;min-height:19px}
 table{width:100%;border-collapse:separate;border-spacing:0 6px}td{background:#fffdf8;padding:8px 15px;vertical-align:middle}tr{break-inside:avoid}td:first-child{border-radius:0 15px 15px 0;font:800 15px/1.5 Cairo;white-space:nowrap}td:last-child{border-radius:15px 0 0 15px}th{text-align:right;font:600 13px/1 Readex;color:#4b5c50;padding:14px 15px 2px}.num{font:800 15px/1.5 Cairo}
 .p{border-radius:26px;padding:15px 22px 16px;margin-bottom:10px;break-inside:avoid}.p h3{font:900 21px/1.4 Cairo;margin-bottom:8px}.p .r{display:flex;flex-wrap:wrap;gap:22px}.p .r div{font:600 13.5px/1.4 Readex}.p .r b{display:block;font:900 30px/1.2 Cairo}.p p{font:500 14px/1.6 Readex;margin-top:7px}
@@ -38,7 +38,7 @@ if d.get('platforms'):
 if d.get('done'):B+='<h2>وش سوينا</h2>'+''.join(f'<div class="box"><h3>{e(h)}</h3>{li(x)}</div>' for h,x in d['done'])
 for h,k in(('وش صار','happened'),('وش الجاي','next')):
     if d.get(k):B+=f'<h2>{h}</h2><div class="box">{li(d[k])}</div>'
-if d.get('links'):B+='<h2>الروابط</h2><table>'+''.join(f'<tr><td>{e(a)}</td><td dir="ltr" style="text-align:left;font-size:13px"><a href="{e(u)}">{e(u)}</a></td></tr>' for a,u in d['links'])+'</table>'
+if d.get('links'):B+='<h2>الروابط</h2><div class="v lk">'+''.join(f'<div><a href="{e(u)}">{e(a)}</a></div>' for a,u in d['links'])+'</div>'
 if d.get('you'):B+=f'<div class="you"><h2>يحتاج منك</h2>{li(d["you"],"ol")}</div>'
 H=f'''<html lang="ar"><head><meta charset="utf-8"><title>{e(name[:-4])}</title><style>{CSS}</style></head><body><header><div><h1>{e(d["title"])}</h1><p>{e(d["sub"])}</p></div><img src="file://{G}/icons/512.png"></header><table class="pg"><thead><tr><th></th></tr></thead><tbody><tr><td><main>{B}</main></td></tr></tbody></table></body></html>'''
 open('w.html','w').write(H)
