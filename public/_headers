@@ -1,6 +1,8 @@
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-HVNcrRdEme5EyySiMdGwwdY3w+dSbqxXFLaQXqT7SMc=' 'sha256-caNOjRmE/OmP1FZDg2FJWdgLJEaduO05H0jiYZwAsQE=' 'sha256-lOkiAgFHTnDFl8mPT3XFYbAudd/8AB9d3RpkrlP6rMg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://pvhfoqgcwlvtsxakmabn.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-XOTapSEmdDh5+VllBmqYiBMkPFwq1zC31PsdTWQvKow=' 'sha256-caNOjRmE/OmP1FZDg2FJWdgLJEaduO05H0jiYZwAsQE=' 'sha256-lOkiAgFHTnDFl8mPT3XFYbAudd/8AB9d3RpkrlP6rMg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://pvhfoqgcwlvtsxakmabn.supabase.co; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
   X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
   Strict-Transport-Security: max-age=31536000
