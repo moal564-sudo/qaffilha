@@ -364,17 +364,24 @@ dialog .sx{display:block}
 .sxt::-webkit-scrollbar{display:none}
 .sxt button{flex:none;min-height:44px;min-width:56px;padding:0 16px;border-radius:22px;background:color-mix(in srgb,var(--bg) 15%,transparent);font:800 16px/1 var(--num)}
 .sxt [aria-selected=true]{background:var(--bg);color:var(--a)}
-.scene{position:relative;height:min(47vh,410px);overflow:hidden;margin-top:6px}
-.scene>svg{width:100%;height:100%;display:block}
-.scene .fig .sk,.scene .fig .mu{fill:var(--bg)}
-.scene .gut,.scene .site,.scene .aim{color:var(--bg);fill:var(--bg)}
-.scene .bits circle{fill:var(--bg)}
-.scene .caps rect{fill:var(--bg)}.scene .caps path{fill:var(--butter);stroke:var(--a);stroke-width:1.5}.scene .caps rect{stroke:var(--a);stroke-width:1.5}
-.scene .ping{fill:none;stroke:var(--bg);stroke-width:3}
-.scene .tie{fill:none;stroke:var(--bg);stroke-width:2.5;stroke-dasharray:2 7;stroke-linecap:round}
-.lens{position:absolute;left:27%;top:37%;width:min(47vw,208px);height:min(47vw,208px);max-width:47%;aspect-ratio:1;border-radius:50%;background:var(--bg);overflow:hidden;transform:translate(-50%,-50%) scale(.3);opacity:0;transition:transform .4s cubic-bezier(.3,1.4,.5,1),opacity .22s;box-shadow:0 0 0 6px color-mix(in srgb,var(--bg) 28%,transparent)}
-.lens.on{transform:translate(-50%,-50%);opacity:1}
-.lens svg{width:100%;height:100%;display:block}
+.scene{position:relative;height:min(56vh,500px);overflow:hidden;margin:8px 16px 0;border-radius:28px;background:#0a2417}
+.fit,.reel,.frm,.frm video{position:absolute;inset:0;width:100%;height:100%}
+.frm{background:center/cover no-repeat;opacity:0;transition:opacity .6s;overflow:hidden}.frm.on{opacity:1}
+.frm video{object-fit:cover;max-height:none;border-radius:0;background:none;opacity:0;transition:opacity .3s}.frm video.on{opacity:1}
+.scene .frm{background-position:50% 68%}.scene .frm video{object-position:50% 68%}
+.frm.slow{animation:near 5s linear both}@keyframes near{to{transform:scale(1.09)}}
+#cine{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0a2417;color:#f7f1e5;overflow:hidden}
+#cine::backdrop{background:#0a2417}
+#cine .ctx{position:absolute;inset:0 0 auto;padding:calc(env(safe-area-inset-top) + 14px) 22px 60px;background:linear-gradient(#0a2417e6,#0a241700);pointer-events:none}
+#cine .cbars{display:flex;gap:6px;margin-bottom:12px}#cine .cbars i{flex:1;height:4px;border-radius:4px;background:#f7f1e53d;overflow:hidden;position:relative}
+#cine .cbars i::after{content:"";position:absolute;inset:0;background:#f7f1e5;border-radius:4px;transform:scaleX(0);transform-origin:right}
+#cine .cbars .was::after{transform:none}#cine .cbars .now::after{animation:fill var(--t) linear both}@keyframes fill{to{transform:none}}
+#cine .skip{float:left;pointer-events:auto;min-height:44px;padding:0 18px;border-radius:22px;background:#f7f1e526;color:inherit;font-weight:600;font-size:16px}
+#cine h2{font:900 38px/1.35 var(--num)}#cine .ctx p{font-size:19px;font-weight:500;line-height:1.6;animation:rise .5s .1s both}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+#cine .cfin{position:absolute;inset:auto 0 0;padding:70px 22px calc(env(safe-area-inset-bottom) + 22px);background:linear-gradient(#0a241700,#0a2417);display:grid;gap:10px;animation:rise .4s both}#cine .cfin[hidden]{display:none}
+#cine .cfin button{min-height:56px;border-radius:28px;font-weight:700;font-size:18px;background:#f7f1e526;color:#f7f1e5}#cine .cfin .ok{background:#f7f1e5;color:#0e4027}
+#cine :focus-visible{outline:3px solid #f7f1e5;outline-offset:3px}#cine .skip:focus:not(:focus-visible),#cine .ok:focus:not(:focus-visible){outline:none}
+@media(min-width:700px){#cine .fit{left:50%;width:min(100%,56.25vh);transform:translateX(-50%)}}
 .tag{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:max-content;max-width:calc(100% - 24px);background:color-mix(in srgb,var(--a) 80%,transparent);border-radius:18px;padding:5px 16px;text-align:center;font-weight:600;font-size:16px;line-height:1.5}
 .sx .body{display:grid;gap:10px;padding-bottom:20px}
 .fact{display:flex;gap:13px;align-items:flex-start;background:var(--card);border-radius:24px;padding:14px;text-align:start;width:100%;transition:background .3s,color .3s}
@@ -1123,105 +1130,62 @@ const srcOf=x=>x.src[1]===':'?x.src.slice(2).split('|'):[`https://ods.od.nih.gov
 const guess=n=>{const t=norm(n)+' ',hit=Object.values(SUP).filter(x=>x.re.test(t)).map(x=>x.id);return hit.includes('multi')?['multi']:hit.includes('pre')?['pre']:hit};
 const libOf=s=>(Array.isArray(s?.lib)&&s.lib.length?s.lib:guess(s?.n||'')).filter(i=>SUP[i]);
 const flat=ids=>[...new Set(ids.flatMap(i=>SUP[i].of||[i]))];
-const SITE={small:['الأمعاء الدقيقة','o-small',364,650],duo:['الاثني عشر، أول الأمعاء','o-duo',330,582],ileum:['آخر الأمعاء الدقيقة','o-ileum',352,708],colon:['القولون','o-colon',398,600]};
-/* target: name, what lights up, camera (x, y, visible height), routes the particles take from the heart */
-const HB='M392 384C400 336 366 334 366 376',ARM=s=>`M392 384C400 340 ${s>0?'412 332 430 330C466 326 488 348 502 366C524 414 532 470 542 530C556 590 578 640 598 690':'330 334 300 330C262 326 240 348 226 366C204 414 196 470 186 530C172 590 150 640 130 690'}`,LEG=s=>HB+`V650C${s>0?'370 690 414 708 426 770C434 850 432 940 435 1000C440 1090 442 1180 444 1262':'362 690 318 708 306 770C298 850 300 940 297 1000C292 1090 290 1180 288 1262'}`,UP='M392 384C398 336 372 330 372 300C368 270 364 230 364 168',ALLR=[ARM(1),ARM(-1),LEG(1),LEG(-1),HB+'V560'];
-const TO={
-muscle:['العضلات',['f-mus'],[364,720,1420],ALLR],cell:['خلايا الجسم',['f-mus'],[364,720,1420],ALLR],bone:['العظام',['o-bone'],[364,720,1420],ALLR],blood:['الدم',['o-vessel','o-heart'],[364,620,1180],ALLR],vessel:['الأوعية الدموية',['o-vessel','o-heart'],[364,620,1180],ALLR],
-nerve:['الأعصاب',['o-nerve','o-brain'],[364,720,1420],[...ALLR,UP]],brain:['الدماغ',['o-brain'],[364,200,400],[UP]],eye:['العين',['o-eyes'],[364,200,340],['M392 384C398 336 352 330 350 290C346 250 332 220 341 192','M392 384C398 336 380 330 378 290C382 250 396 220 387 192']],
-heart:['القلب والأوعية',['o-heart','o-vessel'],[372,420,560],['M330 490C336 460 372 470 392 430',HB+'V560']],immune:['المناعة',['o-lymph'],[364,500,900],[ARM(1),ARM(-1),HB+'V560',UP]],joint:['الأوتار والمفاصل',['o-joint'],[364,720,1420],ALLR],liver:['الكبد',['o-liver'],[350,500,480],['M366 620C360 580 330 560 326 500']],gut:['القولون',['o-colon'],[364,640,420],['M308 708C292 690 296 640 294 596C292 572 320 574 350 578C400 582 436 560 437 600C438 660 436 690 420 706']]};
-const TUBE='M364 224C364 300 364 400 367 440C370 458 378 468 392 476C414 490 424 512 414 532C404 552 380 556 356 554C336 552 322 558 320 576C318 596 326 606 346 606C372 606 396 596 404 606C412 618 400 626 372 626C348 626 322 624 322 638C322 652 348 650 372 650C398 650 408 654 406 666C404 678 380 674 356 674C334 674 322 678 326 690C330 700 352 698 372 698C388 698 392 712 372 716C348 720 326 716 308 708';
+const SITE={small:'الأمعاء الدقيقة',duo:'الاثني عشر، أول الأمعاء',ileum:'آخر الأمعاء الدقيقة',colon:'القولون'};
+/* target: its name, and what lights up on the small body picture */
+const TO={muscle:['العضلات',['f-mus']],cell:['خلايا الجسم',['f-mus']],bone:['العظام',['o-bone']],blood:['الدم',['o-vessel','o-heart']],vessel:['الأوعية الدموية',['o-vessel','o-heart']],nerve:['الأعصاب',['o-nerve','o-brain']],brain:['الدماغ',['o-brain']],eye:['العين',['o-eyes']],heart:['القلب والأوعية',['o-heart','o-vessel']],immune:['المناعة',['o-lymph']],joint:['الأوتار والمفاصل',['o-joint']],liver:['الكبد',['o-liver']],gut:['القولون',['o-colon']]};
 /* small picture of an item: its main target lit on the body */
 const SBOX={muscle:GF.all[1],cell:GF.all[1],bone:'200 300 330 370',blood:'170 300 390 440',vessel:'170 300 390 440',nerve:'150 90 430 490',brain:'274 84 182 204',eye:'290 110 150 168',heart:'274 300 196 220',immune:'214 222 300 336',joint:'170 640 390 440',liver:'254 412 200 224',gut:'254 520 220 246'};
 const GROUP={multi:[['o-bone','o-lymph'],'190 84 348 390'],pre:[['o-vessel','o-heart','o-brain'],'190 84 348 390']};
 const sfigOf=ids=>{const i=flat(ids)[0];if(!i)return ic('pill');const g=GROUP[ids[0]],t=SUP[i].to[0];return`<svg class="fig" viewBox="${g?g[1]:SBOX[t]}" aria-hidden="true"><use href="#f-skin" class="sk"/><use href="#f-mus" class="mu"/>${(g?g[0]:TO[t][1]).map(h=>`<use href="#${h}" class="hi"/>`).join('')}</svg>`};
 const sfig=id=>sfigOf(libOf(S.supps[id]));
 
-/* ---- close-ups: 200 × 200, ink on light. each loops on its own ---- */
-const A_=(n,v,d,b=0,x='')=>`<animate attributeName="${n}" values="${v}" dur="${d}s" begin="${b}s" repeatCount="indefinite" ${x}/>`;
-const MV=(p,d,b=0,r=5.5,x='')=>`<g opacity="0">${x||`<circle r="${r}" class="k"/>`}<animateMotion path="${p}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>${A_('opacity','0;1;1;0',d,b,'keyTimes="0;.08;.9;1"')}</g>`;
-const FIB=(y,h,i,x='')=>`<g><rect x="-10" y="${y}" width="220" height="${h}" rx="${h/2.4}" class="k" opacity=".26">${x}</rect>${Array.from({length:15},(_,j)=>`<path d="M${j*14+4+(i%2)*6} ${y+3}v${h-6}" class="l" stroke-width="2.500" opacity=".34"/>`).join('')}</g>`;
-const LENS={
-villi:way=>{const fat=way==='lymph',v=[6,56,106,156];return`<rect y="160" width="200" height="40" class="k" opacity=".16"/>${v.map(x=>`<path d="M${x} 168V76a19 19 0 0 1 38 0V168z" class="k" opacity=".2"/><path d="M${x} 168V76a19 19 0 0 1 38 0V168" class="l" stroke-width="2.500" opacity=".75"/>${fat?`<path d="M${x+19} 168V84" class="l" stroke-width="9" opacity=".5"/>`:`<path d="M${x+11} 168V82a8 8 0 0 1 16 0V168" class="l" stroke-width="4" opacity=".6"/>`}`).join('')}<path d="M-5 180H205" class="l" stroke-width="19" opacity=".5"/>${v.flatMap((x,i)=>[0,1.3,2.6].map((b,j)=>MV(`M${x+(j-1)*12+19} -10C${x+19} 20 ${x+(j?40:-4)} 40 ${x+19} 84V168C${x+19} 180 ${x+40} 180 215 180`,3.9,-(b+i*.45),fat?7:5.5,fat?'<circle r="7.500" class="o"/><circle r="3" class="k"/>':''))).join('')}`},
-none:()=>LENS.flora(),
-energy:()=>[52,88,124,160].map((y,i)=>FIB(y,30,i)).join('')+`<path d="M-5 22H205" class="l" stroke-width="24" opacity=".42"/>`+[0,1,2,3,4,5].map(i=>{const x=18+i*33,y=67+(i*3%4)*36;return MV(`M-10 22H${x}C${x+8} 30 ${x} 40 ${x} ${y}`,3,-i*.5)+`<path d="M${x+5} ${y-17}l-12 19h9l-4 15 13-20h-9z" class="k" opacity="0">${A_('opacity','0;0;1;1;0',3,-i*.5,'keyTimes="0;.86;.9;.97;1"')}</path>`}).join('')+[52,88,124,160].map((y,i)=>`<rect x="-10" y="${y}" width="220" height="30" rx="12" class="k" opacity="0">${A_('opacity','0;.28;0',1.5,i*.37)}</rect>`).join(''),
-build:()=>[14,60,106,152].map((y,i)=>`<g>${FIB(y,34,i,A_('height','28;28;38;38;28',6,-i*.5,'keyTimes="0;.45;.7;.95;1"'))}<rect x="${52+i*28}" y="${y-2}" width="24" height="40" class="g">${A_('width','24;24;0;0;24',6,-i*.5,'keyTimes="0;.12;.5;.95;1"')}</rect>${[0,1,2].map(j=>MV(`M${-12-j*16} ${y-16}C${30+i*20} ${y-24} ${56+i*28+j*7} ${y-10} ${56+i*28+j*7} ${y+17}`,3,-j*.5-i*.5,0,'<rect x="-5" y="-5" width="10" height="10" rx="2.500" class="k"/>')).join('')}</g>`).join(''),
-buffer:()=>[20,66,112,158].map((y,i)=>FIB(y,34,i)).join('')+Array.from({length:10},(_,i)=>{const x=20+(i*53%170),y=37+(i%4)*46,b=-(i*.47);return`<g opacity="1"><circle cx="${x}" cy="${y}" r="10" class="o"/><text x="${x}" y="${y+4.5}" font-size="12" font-weight="700" text-anchor="middle" class="k">H</text>${A_('opacity','1;1;0;0;1',4.2,b,'keyTimes="0;.5;.62;.9;1"')}</g>`+MV(`M${x-60} ${y-46}L${x} ${y}`,2.1,b,7)}).join(''),
-relax:()=>[46,100,154].map((y,i)=>{const d=2.6,b=-i*.25,a=(f)=>`<animateTransform attributeName="transform" type="translate" values="0 0;${f} 0;0 0" dur="${d}s" begin="${b}s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .4 1;.4 0 .4 1" keyTimes="0;.5;1"/>`;return`<path d="M58 ${y-10}H142M58 ${y}H142M58 ${y+10}H142" class="l" stroke-width="5" opacity=".8"/><g><path d="M14 ${y-24}V${y+24}" class="l" stroke-width="7"/><path d="M14 ${y-15}H84M14 ${y-5}H84M14 ${y+5}H84M14 ${y+15}H84" class="l" stroke-width="2.800" opacity=".55"/>${a(26)}</g><g><path d="M186 ${y-24}V${y+24}" class="l" stroke-width="7"/><path d="M186 ${y-15}H116M186 ${y-5}H116M186 ${y+5}H116M186 ${y+15}H116" class="l" stroke-width="2.800" opacity=".55"/>${a(-26)}</g>`}).join('')+[0,1,2,3,4].map(i=>MV(`M${-10+i*50} -10C${30+i*36} 30 ${20+i*40} 90 ${24+i*38} 210`,3.4,-i*.7)).join(''),
-bone:()=>{const c=[[30,34,20],[78,24,15],[120,40,22],[168,28,17],[24,88,17],[68,76,22],[150,86,24],[104,100,16],[186,78,13],[40,138,22],[92,148,20],[136,142,16],[178,140,20],[18,188,17],[64,188,14],[118,190,18],[164,188,16]];return`<rect width="200" height="200" class="k" opacity=".3"/>${c.map(([x,y,r],i)=>`<circle cx="${x}" cy="${y}" r="${r}" class="g" stroke="var(--a)" stroke-width="5">${A_('r',`${r};${(r*.72).toFixed(1)};${(r*.72).toFixed(1)};${r}`,6,-i*.2,'keyTimes="0;.6;.92;1"')}</circle>`).join('')}${c.slice(0,13).map(([x,y,r],i)=>MV(`M${x+(i%2?50:-50)} ${y-40}L${x+(i%2?r:-r)} ${y}`,2.6,-i*.33,0,'<rect x="-5" y="-5" width="10" height="10" rx="2" transform="rotate(45)" class="k"/>')).join('')}`},
-blood:()=>`<rect y="34" width="200" height="132" class="k" opacity=".15"/><path d="M-5 32H205M-5 168H205" class="l" stroke-width="13" opacity=".6"/>`+[[62,0,6.4],[100,2.2,5.6],[138,4.1,6.8],[74,3.4,6.4],[126,1.2,5.6],[104,5.2,6.800]].map(([y,b,d],i)=>`<g><g><circle r="23" class="k" opacity=".34">${A_('opacity','.3;.3;.9;.9',d,-b,'keyTimes="0;.45;.55;1"')}</circle><circle r="10" class="g" opacity=".55"/></g><animateMotion path="M-30 ${y}C50 ${y+(i%2?12:-12)} 140 ${y-(i%2?10:-10)} 232 ${y}" dur="${d}s" begin="${-b}s" repeatCount="indefinite"/></g>`).join('')+[0,1,2,3,4,5,6].map(i=>MV(`M-8 ${50+i*16}C60 ${40+i*18} 90 ${80+i*6} 130 ${62+i*13}`,2.4,-i*.36,5)).join(''),
-dilate:()=>`<circle cx="100" cy="100" r="92" class="k" opacity=".17"/><circle cx="100" cy="100" r="40" class="g" stroke="var(--a)" stroke-width="15">${A_('r','36;62;62;36',5.2,0,'keyTimes="0;.45;.85;1" calcMode="spline" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1"')}</circle>`+[0,1,2,3,4,5,6].map(i=>`<g><circle r="10.500" class="k" opacity=".55"/><circle r="4" class="g"/><animateMotion path="M${100+((i*37)%40-20)} ${100+((i*53)%40-20)}a${16+i*3} ${12+i*2} 0 1 ${i%2} .1 0" dur="${3+i*.3}s" begin="${-i*.4}s" repeatCount="indefinite"/></g>`).join('')+[0,1,2,3,4,5,6,7].map(i=>{const t=i*.785;return MV(`M${(100+100*Math.cos(t)).toFixed(0)} ${(100+100*Math.sin(t)).toFixed(0)}L${(100+58*Math.cos(t)).toFixed(0)} ${(100+58*Math.sin(t)).toFixed(0)}`,2.2,-i*.3)}).join(''),
-nerve:()=>`<g class="l" stroke-width="5" opacity=".7"><path d="M34 100L8 70M34 100L2 104M34 100L12 136M34 92L30 56M36 110L40 146"/></g><circle cx="38" cy="100" r="23" class="k" opacity=".85"/><circle cx="38" cy="100" r="8" class="g"/><path d="M58 100H210" class="l" stroke-width="6"/>`+[70,106,142,178].map((x,i)=>`<rect x="${x}" y="84" width="30" height="32" rx="14" class="k" opacity=".4">${A_('opacity','.34;1;.34;.34',1.6,i*.16,'keyTimes="0;.12;.4;1"')}</rect>`).join('')+MV('M38 100H210',1.6,0,0,'<circle r="11" class="g"/><circle r="7" class="k"/>')+[0,1,2,3].map(i=>MV(`M${64+i*38} ${i%2?-10:210}L${84+i*34} ${i%2?84:116}`,2.6,-i*.6)).join(''),
-synapse:()=>`<path d="M36 -10C36 40 44 62 100 64C156 62 164 40 164 -10z" class="k" opacity=".28"/><path d="M36 -10C36 40 44 62 100 64C156 62 164 40 164 -10" class="l" stroke-width="5"/><path d="M-5 152H205V210H-5z" class="k" opacity=".28"/><path d="M-5 152H205" class="l" stroke-width="5"/>${[42,100,158].map((x,i)=>`<path d="M${x-15} 128V146a6 6 0 0 0 6 6h18a6 6 0 0 0 6-6V128" class="l" stroke-width="6"/><g><path d="M0-13l11.300 6.500v13L0 13l-11.300-6.500v-13z" class="k"/><animateMotion path="M${x+(i-1)*-20} -16C${x-20} 40 ${x+10} 90 ${x} 134" dur="5s" begin="${-i*.3}s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.34;1" calcMode="linear"/></g>`).join('')}${[0,1,2,3].map(i=>MV(`M${52+i*32} 62C${50+i*32} 84 ${42+(i%3)*58} 90 ${42+(i%3)*58} 108C${46+(i%3)*58} 86 ${70+i*40} 92 ${i%2?215:-15} 84`,3.2,-i*.8,0,'<circle r="8" class="o"/>')).join('')}`,
-membrane:()=>{let o='';for(let i=0;i<11;i++){const x=i*20,on=i%4===2;o+=`<g opacity="${on?1:.42}"><circle cx="${x}" cy="62" r="8.500" class="k"/><path d="M${x-3} 70C${x-8} 80 ${x+2} 86 ${x-4} 97M${x+3} 70C${x+8} 80 ${x-2} 86 ${x+4} 97" class="l" stroke-width="3"/>${on?`<animateTransform attributeName="transform" type="translate" values="0 -80;0 0;0 0;0 -80" keyTimes="0;.3;.94;1" dur="6s" begin="${-i*.2}s" repeatCount="indefinite"/>`:''}</g><g opacity="${i%4===0?1:.42}"><circle cx="${x}" cy="138" r="8.500" class="k"/><path d="M${x-3} 130C${x-8} 120 ${x+2} 114 ${x-4} 103M${x+3} 130C${x+8} 120 ${x-2} 114 ${x+4} 103" class="l" stroke-width="3"/>${i%4===0?`<animateTransform attributeName="transform" type="translate" values="0 80;0 0;0 0;0 80" keyTimes="0;.34;.94;1" dur="6s" begin="${-i*.2}s" repeatCount="indefinite"/>`:''}</g>`}return o+[0,1,2,3].map(i=>MV(`M${-10+i*20} 20C60 ${10+i*8} 130 ${30-i*6} 212 ${14+i*9}`,4.4,-i*1.1)).join('')},
-immune:()=>`<path d="M100 42C124 30 152 48 156 74C176 92 170 126 148 138C138 164 104 168 86 152C58 154 38 130 46 106C34 80 56 52 80 56C86 48 92 44 100 42z" class="k" opacity=".34"><animateTransform attributeName="transform" type="rotate" values="0 100 100;7 100 100;-5 100 100;0 100 100" dur="5s" repeatCount="indefinite"/></path><path d="M84 88a17 17 0 1 1 22 20a17 17 0 1 1-20 12a17 17 0 0 1-2-32z" class="k" opacity=".85"/>`+[[-14,30],[214,60],[186,206],[20,212],[120,-14],[-14,140]].map(([x,y],i)=>MV(`M${x} ${y}L${100+(x-100)*.34} ${100+(y-100)*.34}`,3.6,-i*.6,0,`<g><path d="M0-15V15M-15 0H15M-10.600-10.600L10.600 10.600M10.600-10.600L-10.600 10.600" class="l" stroke-width="3.500"/><circle r="9" class="k"/></g>`)).join('')+[0,1,2,3,4].map(i=>MV(`M${i*50} 210C${30+i*38} 170 ${70+i*16} 150 ${78+i*11} 132`,2.8,-i*.55)).join(''),
-collagen:()=>{const w=(p,y)=>{let d='';for(let x=-50;x<=260;x+=5)d+=`${d?'L':'M'}${x} ${(y+17*Math.sin(x/17+p)).toFixed(1)}`;return d};return[46,100,154].map((y,i)=>`<g>${[0,2.09,4.19].map((p,j)=>`<path d="${w(p,y)}" class="l" stroke-width="${8-j}" opacity="${[.9,.55,.32][j]}"/>`).join('')}<animateTransform attributeName="transform" type="translate" values="0 0;${i%2?-106.800:106.800} 0" dur="9s" repeatCount="indefinite"/></g>`).join('')+[0,1,2,3,4,5,6].map(i=>MV(`M${8+i*31} ${i%2?-12:212}L${8+i*31} ${i%2?73:127}`,2.4,-i*.37)+`<path d="M${8+i*31} ${i%2?60:114}v26" class="l" stroke-width="5" opacity="0">${A_('opacity','0;0;1;0',2.4,-i*.37,'keyTimes="0;.85;.95;1"')}</path>`).join('')},
-eye:()=>`<circle cx="112" cy="100" r="76" class="k" opacity=".16"/><circle cx="112" cy="100" r="76" class="l" stroke-width="7"/><path d="M46 62C22 78 22 122 46 138" class="l" stroke-width="7"/><ellipse cx="64" cy="100" rx="13" ry="31" class="k" opacity=".55"/><path d="M152 46C186 76 186 124 152 154" class="l" stroke-width="13"/><path d="M188 100H212" class="l" stroke-width="17"/>${[-26,0,26].map((o,i)=>`<path d="M-10 ${100+o}L64 ${100+o*.8}L176 ${100-o*.5}" class="l" stroke-width="3" stroke-dasharray="9 9" opacity=".8">${A_('stroke-dashoffset','36;0',1.2)}</path>`).join('')}${[0,1,2,3,4,5].map(i=>MV(`M212 100C196 100 ${190-i} ${100+(i-2.5)*16} ${172-Math.abs(i-2.5)*5} ${100+(i-2.5)*19}`,2.4,-i*.4)).join('')}`,
-flora:()=>`<path d="M-5 150C20 128 34 128 50 150C66 128 84 128 100 150C116 128 134 128 150 150C166 128 184 128 205 150V210H-5z" class="k" opacity=".34"/><path d="M-5 150C20 128 34 128 50 150C66 128 84 128 100 150C116 128 134 128 150 150C166 128 184 128 205 150" class="l" stroke-width="5"/>`+Array.from({length:13},(_,i)=>{const x=14+(i*47)%178,y=30+(i*31)%92,a=(i*57)%180;return`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-15" y="-7" width="30" height="14" rx="7" class="${i%3?'k':'o'}" opacity="${i%3?.9:1}"><animateTransform attributeName="transform" type="scale" values="0;1;1;0" keyTimes="0;.15;.9;1" dur="7s" begin="${-i*.55}s" repeatCount="indefinite"/></rect></g>`}).join(''),
-clot:()=>`<rect width="200" height="112" class="k" opacity=".15"/><path d="M-5 118H76M124 118H205" class="l" stroke-width="17"/>`+[[40,0],[74,1.6],[56,3.1],[88,4.4]].map(([y,b],i)=>`<g><circle r="15" class="k" opacity=".5"/><circle r="6" class="g" opacity=".6"/><animateMotion path="M-20 ${y}H225" dur="5.6s" begin="${-b}s" repeatCount="indefinite"/></g>`).join('')+['M72 112L128 126','M72 126L128 110','M78 104L122 134','M84 134L118 104','M74 118H126','M92 102V136','M108 102V136'].map((d,i)=>`<path d="${d}" class="l" stroke-width="5" pathLength="100" stroke-dasharray="0 100">${A_('stroke-dasharray','0 100;0 100;100 100;100 100;0 100',5,-i*.0,`keyTimes="0;${.08+i*.07};${.2+i*.07};.95;1"`)}</path>`).join('')+[0,1,2,3].map(i=>MV(`M${30+i*46} 210C${50+i*34} 180 ${82+i*12} 160 ${84+i*11} 134`,2.6,-i*.6)).join('')
-};
-const LNAME={energy:'داخل ليفة العضلة',build:'ألياف العضلة تترمّم',buffer:'حموضة العضلة تنزل',relax:'العضلة تنقبض وترتخي',bone:'نسيج العظم يتقوّى',blood:'كريات الدم الحمراء',dilate:'الوعاء الدموي يتوسّع',nerve:'الإشارة تمشي في العصب',synapse:'مستقبلات التعب في الدماغ',membrane:'غشاء الخلية',immune:'خلية مناعة تصيد الميكروب',collagen:'ألياف الكولاجين',eye:'شبكية العين',flora:'بكتيريا نافعة في القولون',clot:'الجرح يتقفّل'};
-
-/* ---- the scene: a capsule goes in, is absorbed, and reaches each target ---- */
-const scene=(()=>{
-  let raf=0,S0=null;
-  const NS='http://www.w3.org/2000/svg',cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),mx=(a,b,t)=>a+(b-a)*t,ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const memo={},pts=d=>memo[d]??=(()=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);const L=p.getTotalLength(),n=120;return Array.from({length:n+1},(_,i)=>{const q=p.getPointAtLength(L*i/n);return[q.x,q.y]})})();
-  const on=(a,t)=>{const x=cl(t)*(a.length-1),i=Math.min(a.length-2,x|0),f=x-i;return[mx(a[i][0],a[i+1][0],f),mx(a[i][1],a[i+1][1],f)]};
-  const near=(a,x,y)=>a.reduce((b,p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;return d<b[0]?[d,i]:b},[1e9,0])[1]/(a.length-1);
-  const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const DUR=i=>i===0?3300:i===1?5200:5000;
-  function start(el,x,onStep){
-    stop();
-    const[,siteId,sx,sy]=SITE[x.at],W=el.clientWidth||390,H=el.clientHeight||400,tube=pts(TUBE+(x.at==='colon'?COLP:'')),end=near(tube,sx,sy),N=26;
-    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><g class="cam fig"><use href="#f-skin" class="sk"/><use href="#f-mus" class="mu"/><g class="gut"><use href="#o-colon" opacity=".26"/><use href="#o-stom" opacity=".42"/><use href="#o-duo" opacity=".5"/><use href="#o-small" opacity=".42"/><use href="#o-ileum" opacity=".42"/><use href="#o-eso" opacity=".5"/></g><use href="#${siteId}" class="site"/>${x.to.map(t=>`<g class="aim" opacity="0">${TO[t][1].map(h=>`<use href="#${h}"/>`).join('')}</g>`).join('')}</g><path class="tie"/><circle class="ping"/><circle class="ping"/><g class="bits">${'<circle r="4.200"/>'.repeat(N)}</g><g class="caps"><rect x="-15" y="-7.500" width="30" height="15" rx="7.500"/><path d="M0-7.500H7.500A7.500 7.500 0 0 1 7.500 7.500H0z"/></g></svg><div class="lens"></div><p class="tag"></p>`;
-    const q=s=>el.querySelector(s),qa=s=>[...el.querySelectorAll(s)];
-    const out=pts(x.way==='lymph'?`M${sx} ${sy}C374 606 376 560 376 500V346C378 326 400 312 412 326C418 338 404 356 396 384`:`M${sx} ${sy}C${sx-16} ${sy-70} 332 560 326 500C324 462 366 470 388 420`);
-    const site={x:sx,y:sy,h:360,px:.7,py:.62},cams=[{x:364,y:300,h:560,px:.5,py:.5},site,...x.to.map(t=>({x:TO[t][2][0],y:TO[t][2][1],h:TO[t][2][2],px:.7,py:.5}))];
-    S0={el,x,W,H,cams,tube,end,out,onStep,routes:x.to.map(t=>TO[t][3].map(pts)),i:-1,t0:0,lens:null,
-      cam:q('.cam'),site:q('.site'),gut:q('.gut'),aim:qa('.aim'),tie:q('.tie'),ping:qa('.ping'),bits:qa('.bits circle'),caps:q('.caps'),box:q('.lens'),tag:q('.tag')};
-    step(still()?2:0);
-  }
-  function step(i){
-    const s=S0;if(!s)return;s.from=s.now||s.cams[0];s.i=i;s.t0=performance.now();
-    const L=i===0?null:i===1?'villi':s.x.lens[i-2]||s.x.lens[0];
-    if(L!==s.lens){s.lens=L;s.box.classList.remove('on');if(L){const g=++s.gen||(s.gen=1);setTimeout(()=>{if(S0!==s||s.gen!==g)return;s.box.innerHTML=`<svg viewBox="0 0 200 200">${LENS[s.x.way==='none'&&L==='villi'?'none':L](s.x.way)}</svg>`;if(still())s.box.firstChild.pauseAnimations?.();s.box.classList.add('on');if(still())tick()},still()?0:i===1?520:360)}}
-    const t=s.x.to[i-2];s.tag.textContent=i===0?'ينزل من الفم للمعدة':i===1?(s.x.way==='none'?'يوصل بدون امتصاص: ':'مكان الامتصاص: ')+SITE[s.x.at][0]:`${TO[t][0]}: ${LNAME[L]}`;
-    s.onStep?.(i);cancelAnimationFrame(raf);tick();
-  }
-  function tick(){
-    const s=S0;if(!s||!s.el.isConnected){stop();return}
-    const T=still()?9e3:performance.now()-s.t0,p=still()?1:cl(T/DUR(s.i)),{W,H}=s,i=s.i;
-    /* camera */
-    const a=s.from,b=s.cams[i],e=i===0?1:still()?1:ez(cl(T/1100)),c={};for(const k of['x','y','h','px','py'])c[k]=mx(a[k],b[k],e);
-    if(i===0){c.y=mx(300,470,ez(cl((p-.12)/.8)));c.h=mx(560,520,p)}
-    s.now=c;const z=H/c.h,tx=W*c.px-c.x*z,ty=H*c.py-c.y*z,P=([x,y])=>[x*z+tx,y*z+ty];
-    s.cam.setAttribute('transform',`translate(${tx.toFixed(2)} ${ty.toFixed(2)}) scale(${z.toFixed(4)})`);
-    /* capsule */
-    const cap=i===0;s.caps.style.opacity=cap?cl(Math.min(p*12,(1-p)*9)):0;
-    if(cap){const u=ez(cl(p/.96))*s.end,A=P(on(s.tube,u)),B=P(on(s.tube,Math.min(1,u+.012)));s.caps.setAttribute('transform',`translate(${A[0].toFixed(1)} ${A[1].toFixed(1)}) rotate(${(Math.atan2(B[1]-A[1],B[0]-A[0])*57.3).toFixed(1)})`)}
-    /* absorption site */
-    const[sx,sy]=P([SITE[s.x.at][2],SITE[s.x.at][3]]);s.site.style.opacity=i===1?1:i===0?.25+.6*cl((p-.8)*5):.3*(1-e);s.gut.style.opacity=i>1?mx(1,.3,e):1;
-    s.ping.forEach((r,j)=>{const u=(T/1900+j*.5)%1;r.setAttribute('cx',sx);r.setAttribute('cy',sy);r.setAttribute('r',(10+u*46).toFixed(1));r.style.opacity=i===1?(1-u)*.9*e:0});
-    const lx=W*.27,ly=H*.37,R=Math.min(W*.235,104);
-    if(i>=1&&s.box.classList.contains('on')){const[gx,gy]=i===1?[sx,sy]:P(AIM[s.x.to[i-2]]),d=Math.hypot(gx-lx,gy-ly)||1;s.tie.setAttribute('d',`M${(lx+(gx-lx)/d*R).toFixed(1)} ${(ly+(gy-ly)/d*R).toFixed(1)}L${gx.toFixed(1)} ${gy.toFixed(1)}`);s.tie.style.opacity=.75}else s.tie.style.opacity=0;
-    /* particles */
-    s.bits.forEach((r,j)=>{let o=0,pt;
-      if(i===1&&s.x.way!=='none'){const u=((T-500)/2600+j/s.bits.length)%1;if(T>500+j*40){pt=P(on(s.out,Math.max(0,u)));const w=Math.sin(j*9.7)*9*(1-u);pt=[pt[0]+w,pt[1]+w*.6];o=Math.min(u*9,1)}}
-      else if(i===1){const u=(T/2400+j/s.bits.length)%1,g=j*2.4;pt=[sx+Math.cos(g)*52*u,sy+Math.sin(g)*40*u];o=1-u}
-      else if(i>1){const q=s.routes[i-2],w=q[j%q.length],u=(T/2500+((j/q.length)|0)/Math.ceil(s.bits.length/q.length)+j*.013)%1;if(T>250){pt=P(on(w,u));o=Math.min(u*8,(1-u)*8,1)}}
-      r.style.opacity=o;if(pt){r.setAttribute('cx',pt[0].toFixed(1));r.setAttribute('cy',pt[1].toFixed(1))}});
-    /* targets light up as they are reached */
-    s.aim.forEach((g,j)=>g.setAttribute('opacity',i-2===j?(cl((T-700)/1100)*(.86+.14*Math.sin(T/330))).toFixed(3):0));
-    if(still())return;
-    if(p>=1){step(i+1<s.cams.length?i+1:0);return}
-    raf=requestAnimationFrame(tick);
-  }
-  function stop(){cancelAnimationFrame(raf);if(S0)S0.el.innerHTML='';S0=null}
-  return{start,stop,step:i=>S0&&step(i)};
-})();
-const COLP='C292 690 296 640 294 596C292 578 300 572 316 574C350 580 384 580 398 600';
-const AIM={muscle:[300,384],cell:[300,384],bone:[300,860],blood:[366,560],vessel:[366,560],nerve:[364,520],brain:[364,146],eye:[341,190],heart:[386,412],immune:[336,268],joint:[297,988],liver:[326,490],gut:[437,620]};
+/* ---- the scenes: short films of what happens inside, each in /cine/ as a clip and a still ---- */
+const LNAME={energy:'الطاقة تشحن ليفة العضلة',build:'ألياف العضلة تتقوّى',buffer:'حموضة العضلة تنزل',relax:'العضلة ترتخي',bone:'نسيج العظم يتقوّى',blood:'كريات الدم الحمراء',dilate:'الوعاء الدموي يتوسّع',nerve:'الإشارة تمشي في العصب',synapse:'مستقبلات التعب تتسكّر',membrane:'يدخل في غشاء الخلية',immune:'يوصل لخلايا مناعتك',collagen:'ألياف الكولاجين تترابط',eye:'يوصل لشبكيتها',flora:'بكتيريا نافعة تستقر في القولون',clot:'يساعد الجرح يتقفّل'};
+/* one shot: clip, which part of the sheet it belongs to, its line, and whose it is */
+const shotsOf=x=>{
+  const o=[{c:'stomach',k:x.way==='none'?1:0,t:x.way==='none'?'يعدّي المعدة ويكمّل طريقه':'وصل معدتك'}];
+  if(x.way!=='none')o.push({c:x.way==='lymph'?'gutfat':'gut',k:1,t:(x.way==='lymph'?'يدخل مع الدهون من ':'يدخل جسمك من ')+SITE[x.at]},{c:'vessel',k:1,t:'يمشي في دمك'});
+  x.to.forEach((t,j)=>{const c=x.lens[j]||x.lens[0],was=o.find(s=>s.c===c);if(was)was.to.push(TO[t][0]);else o.push({c,k:2+j,to:[TO[t][0]],end:LNAME[c]})});
+  return o.map(s=>s.to?{...s,t:x.way==='none'?s.end:`${s.to.join(' و')}: ${s.end}`}:s)};
+/* a whole saved item: the shared road once, then every part of it at its own target */
+const shotsFor=ids=>{const all=flat(ids).map(i=>SUP[i]);if(all.length===1)return shotsOf(all[0]);
+  const road=shotsOf(all.find(x=>x.way==='blood')||all[0]).filter(s=>s.k<2),seen=new Set(),o=[...road];
+  for(const x of all){const own=shotsOf(x).filter(s=>s.k>1);const s=own.find(s=>!seen.has(s.c))||own[0];if(!s||seen.has(s.c))continue;seen.add(s.c);o.push({...s,n:x.n})}return o};
+const clip=(()=>{const m={},get=async u=>{let c=null;try{c=await caches.open('qfl-cine')}catch{}const h=await c?.match(u);if(h)return h.blob();const r=await fetch(u);if(!r.ok)throw r.status;c?.put(u,r.clone()).catch(()=>{});return r.blob()};
+  return(n,x='mp4')=>m[n+x]??=get(`/cine/${n}.${x}?9ab987b8`).then(b=>URL.createObjectURL(new Blob([b],{type:x==='mp4'?'video/mp4':'image/jpeg'})),e=>{delete m[n+x];throw e})})();
+/* plays a row of shots inside an element */
+const film=(el,shots,{secs=3.9,loop=false,on,end,dead}={})=>{
+  let i=-1,run=0,T=0,cur=null,gone=false,paused=false;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  el.innerHTML='<div class="reel" aria-hidden="true"></div>';const reel=el.firstChild;
+  const go=async n=>{
+    const me=++run;clearTimeout(T);if(gone)return;
+    if(n>=shots.length){if(!loop){end?.();return}n=0}
+    if(n<0)n=0;i=n;const s=shots[n],f=document.createElement('div');f.className='frm';
+    const pic=clip(s.c,'jpg').then(u=>{f.style.backgroundImage=`url(${u})`;return 1},()=>0),vid=still?Promise.resolve(0):clip(s.c).catch(()=>0);
+    if(!await pic&&!await vid){if(me===run&&!gone){if(n===0&&!cur)dead?.();else T=setTimeout(()=>go(n+1),300)}return}
+    if(me!==run||gone)return;
+    reel.append(f);f.offsetWidth;f.classList.add('on');on?.(n,s);const old=cur;cur=f;setTimeout(()=>{old?.remove()},650);
+    for(const q of[shots[n+1]||(loop&&shots[0])])if(q){clip(q.c,'jpg').catch(()=>0);still||clip(q.c).catch(()=>0)}
+    const u=await Promise.race([vid,new Promise(r=>setTimeout(r,6000,0))]);if(me!==run||gone)return;
+    if(u){const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.src=u;v.addEventListener('playing',()=>v.classList.add('on'),{once:true});f.append(v);v.playbackRate=Math.max(1,5/secs);v.play().catch(()=>f.classList.add('slow'))}else f.classList.add('slow');
+    T=setTimeout(()=>paused||go(n+1),secs*1000)};
+  const see=()=>{if(document.hidden){paused=true;clearTimeout(T)}else if(paused){paused=false;go(i)}};document.addEventListener('visibilitychange',see);
+  go(0);
+  return{go,next:()=>go(i+1),back:()=>go(i-1),get i(){return i},stop(){gone=true;run++;clearTimeout(T);document.removeEventListener('visibilitychange',see);el.innerHTML=''}}};
+/* inside the sheet */
+const scene=(()=>{let f=null,sh=[];return{
+  start(el,x,onStep){f?.stop();el.innerHTML='<div class="fit"></div><p class="tag"></p>';sh=shotsOf(x);const tag=el.lastChild;f=film(el.firstChild,sh,{loop:true,on:(n,s)=>{tag.textContent=s.t;onStep?.(s.k)},dead:()=>tag.textContent='المشهد يحتاج نت أول مرة'})},
+  step(k){const n=sh.findIndex(s=>s.k>=k);f?.go(n<0?0:n)},stop(){f?.stop();f=null}}})();
+/* the whole screen, when he has just taken it */
+const cinema=id=>{
+  const s=S.supps[id],sh=shotsFor(libOf(s));if(!sh.length)return;let d=document.getElementById('cine');if(!d){d=document.createElement('dialog');d.id='cine';document.body.append(d)}
+  const names=libOf(s).length>1||SUP[libOf(s)[0]].of,f={};
+  d.innerHTML=`<div class="fit"></div><div class="ctx"><div class="cbars">${sh.map(()=>'<i></i>').join('')}</div><button type="button" class="skip">تخطّى</button><h2>${esc(s.n)}</h2><p></p></div><div class="cfin" hidden><button type="button" class="more">وش يسوي لجسمك؟</button><button type="button" class="ok">تم</button></div>`;
+  const q=x=>d.querySelector(x),h=q('h2'),p=q('.ctx p'),bars=[...d.querySelectorAll('.cbars i')],secs=sh.length>5?Math.max(2.8,19/sh.length):3.9;d.setAttribute('aria-label',s.n);d.style.setProperty('--t',secs+'s');
+  f.x=film(q('.fit'),sh,{secs,on(n,t){h.textContent=names&&t.n?t.n:s.n;p.textContent=t.t;p.style.animation='none';p.offsetWidth;p.style.animation='';bars.forEach((b,j)=>b.className=j<n?'was':j===n?'now':'');q('.cfin').hidden=true},
+    end(){bars.forEach(b=>b.className='was');q('.cfin').hidden=false;q('.ok').focus({preventScroll:true})},dead(){d.close();toast(`سجّلت ${s.n}`,()=>openSheet('sinfo',id),'وش يسوي؟')}});
+  d.onclick=e=>{const b=e.target.closest('button');if(b){d.close();if(b.className==='more')openSheet('sinfo',id);return}if(!q('.cfin').hidden)return;const r=d.getBoundingClientRect();e.clientX>r.left+r.width*.7?f.x.back():f.x.next()};
+  d.onclose=()=>{f.x.stop();d.innerHTML=''};d.showModal();q('.skip').focus({preventScroll:true})};
 
 /* ================= sheets ================= */
 const dlg=$('dlg');let sheet=null;
@@ -1440,13 +1404,13 @@ const A={
  settings:()=>openSheet('settings'),close:()=>dlg.close(),help(){openSheet('help');if(!cfg().seen){setCfg({seen:true});draw()}},seen(){setCfg({seen:true});draw()},
  supp:b=>openSheet('supp',b.dataset.id),cardioset:()=>openSheet('cardioset'),gymset:()=>openSheet('gymset'),
  sinfo:b=>openSheet('sinfo',b.dataset.id),stab:b=>{sheet.show(b.dataset.id);b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})},sstep:b=>{scene.step(+b.dataset.n);dlg.scrollTo({top:0,behavior:'smooth'})},
- stake(){const id=sheet.id,d=today(),on=!S.days[d]?.supps?.[id];flash={id,to:Date.now()+900};save('days/'+d,{d,supps:{[id]:on?Date.now():null}});draw();sheet.took();if(on)scene.step(1)},
+ stake(){const id=sheet.id,d=today(),on=!S.days[d]?.supps?.[id];flash={id,to:Date.now()+900};save('days/'+d,{d,supps:{[id]:on?Date.now():null}});draw();sheet.took();if(on)scene.step(0)},
  slib(b){const i=dlg.querySelector('[name=lib]'),nm=dlg.querySelector('#sn'),many=sheet.k==='setup'||sheet.k==='supp'&&!sheet.a[0],names=()=>i.value?i.value.split(',').map(x=>SUP[x].n).join(' و'):'',was=names(),on=b.getAttribute('aria-pressed')!=='true';
    if(on&&!many)dlg.querySelectorAll('.lib [aria-pressed=true]').forEach(x=>x.setAttribute('aria-pressed',false));b.setAttribute('aria-pressed',on);const l=new Set(many&&i.value?i.value.split(','):[]);on?l.add(b.dataset.id):l.delete(b.dataset.id);i.value=[...l].join();
    if(nm&&(!nm.value||nm.value===was))nm.value=l.size<2?names().slice(0,30):'';
    const e=dlg.querySelector('#each');if(e){const m=l.size>1;e.hidden=!m;e.textContent=m?`كل واحد يطلع لحاله: ${[...l].map(x=>SUP[x].n).join('، ')}`:'';dlg.querySelectorAll('[data-one]').forEach(x=>x.hidden=m);if(nm)nm.required=!m;dlg.querySelector('button.go').textContent=m?`أضف ${l.size}`:'حفظ'}},
  tick(b){const d=b.dataset.d||today(),id=b.dataset.id,on=!S.days[d]?.supps?.[id];flash={id,to:Date.now()+700};save('days/'+d,{d,supps:{[id]:on?(d===today()?Date.now():+day(d)):null}});draw();
-   if(on&&d===today()&&libOf(S.supps[id]).length)toast(`بدأ امتصاص ${S.supps[id].n}`,()=>openSheet('sinfo',id),'شوف وين يروح');
+   if(on&&d===today()&&libOf(S.supps[id]).length)cinema(id);
    if(on&&d===today()&&tasks(d).every(t=>t.done))$('v-day').scrollTo({top:0,behavior:'smooth'})},
  restday(){const d=today();save('days/'+d,{d,rest:!off(d)});draw()},
  grp(b){ui.g=b.dataset.id;keep();draw()},open(b){const f=b.closest('#alts')?ui.from||ui.ex:null;openEx(b.dataset.id);ui.from=f===ui.ex?null:f;keep()},
